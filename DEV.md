@@ -69,7 +69,7 @@ AIGC:
 
 # Vaultwarden Manager 开发手册（DEV.md）
 
-> 版本：v1.10.0
+> 版本：v1.11.0
 > 更新日期：2026-11-24
 > 项目路径：`E:\yscl\vaultwarden-manager`
 > 管理目标：本机 Vaultwarden 服务（部署目录随程序运行目录，便携化；端口 44444，打开地址按实际监听端口与协议动态拼接）

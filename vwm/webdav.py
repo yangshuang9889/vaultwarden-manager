@@ -25,7 +25,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 # 默认值与常量（与 config.build_default_config 保持一致，缺失键时兜底）
-USER_AGENT = "VaultwardenManager/1.10.0"
+USER_AGENT = "VaultwardenManager/1.11.0"
 DEFAULT_TIMEOUT = 60            # 秒
 DEFAULT_REMOTE_DIR = "vaultwarden-backup"
 ENC_SUFFIX = ".enc"

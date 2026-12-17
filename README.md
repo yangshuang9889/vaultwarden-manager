@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![CI](https://github.com/yangshuang9889/vaultwarden-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/yangshuang9889/vaultwarden-manager/actions/workflows/ci.yml)
 
-> 自建 Vaultwarden 的 Windows 桌面管理工具｜版本 v1.10.0｜平台 Windows 10/11 x64｜作者 杨爽工作室｜制作工具 Marvis
+> 自建 Vaultwarden 的 Windows 桌面管理工具｜版本 v1.11.0｜平台 Windows 10/11 x64｜作者 杨爽工作室｜制作工具 Marvis
 
 VaultwardenManager 是一个用 Python + tkinter 编写的**单文件绿色工具**，把「自建 Vaultwarden 密码库服务」的
 部署、启停、访问、备份、排障收拢到一个中文图形界面里。双击运行，不需要命令行，也不需要懂 Tomcat、
@@ -132,8 +132,8 @@ VaultwardenManager 是一个用 Python + tkinter 编写的**单文件绿色工�
 
 ### 方式一：使用发布包（推荐普通用户）
 
-1. 下载最新发布包：**[VaultwardenManager.exe（v1.10.0）](https://github.com/yangshuang9889/vaultwarden-manager/releases/download/v1.10.0/VaultwardenManager.exe)**
-   ，约 22.4 MB。历史版本见 [Releases 页面](https://github.com/yangshuang9889/vaultwarden-manager/releases)；若暂无发布包，可用下方「方式二」自行构建。
+1. 下载最新发布包：**[VaultwardenManager.exe（v1.11.0）](https://github.com/yangshuang9889/vaultwarden-manager/releases/download/v1.11.0/VaultwardenManager.exe)**
+   ，约 22.3 MB。历史版本见 [Releases 页面](https://github.com/yangshuang9889/vaultwarden-manager/releases)；若暂无发布包，可用下方「方式二」自行构建。
 
    下载后可核对 SHA256，确认文件完整且未被篡改：
 
@@ -143,6 +143,7 @@ VaultwardenManager 是一个用 Python + tkinter 编写的**单文件绿色工�
 
    | 版本 | 文件大小 | SHA256 |
    |---|---|---|
+   | v1.11.0 | 23,380,198 字节 | `39272803fdf7cd383be3da049e87168bb47289fcc88b96acff29fae40361ed7e` |
    | v1.10.0 | 23,487,534 字节 | `7824ef63961e56a70e0bf2bf4ca24e801939ac602d242dbde2886877db14e666` |
    | v1.9.12 | 23,451,935 字节 | `861b3c195799dc7853194e4921354e9e53f01b1b0928e16c541435c390fb0d62` |
 
@@ -291,7 +292,7 @@ python .github\scripts\check_repo.py
 
 ## 版本与更新
 
-- 当前版本：**v1.10.0**（见「关于」窗口或 `vwm/ui.py` 的 `VERSION`）。
+- 当前版本：**v1.11.0**（见「关于」窗口或 `vwm/ui.py` 的 `VERSION`）。
 - 发布包下载与历史版本：[Releases](https://github.com/yangshuang9889/vaultwarden-manager/releases)。
 - 面向用户的变更记录：[CHANGELOG.md](CHANGELOG.md)。
 - 完整开发记录、模块说明与版本演进：[DEV.md](DEV.md)。
