@@ -14,6 +14,7 @@ import webbrowser
 from tkinter import messagebox
 
 from . import webdav
+from .cert import add_system_trust
 from .config import CONFIG_PATH, DEFAULT_CONFIG, save_config
 from .network import get_lan_ip_info
 from .service import mask_token, read_admin_token
@@ -623,7 +624,98 @@ def open_settings_dialog(parent, cfg: dict, on_status=None, on_restore=None):
              font=("Microsoft YaHei UI", 8), bg="#ffffff", fg=TEXT_HINT,
              justify="left", anchor="w", wraplength=460).pack(fill=tk.X, padx=18, pady=(0, 12))
 
-    # ---- 卡片五：WebDAV 云备份（v1.10.0）----
+    # ---- 卡片五：证书 ----
+    # 只做「把已有自签名证书注册到当前用户根信任库」（certutil -addstore -user Root），
+    # 不生成/不替换证书文件；耗时操作走后台线程，结果经 win.after(0, ...) 回主线程弹窗。
+    card_cert = tk.Frame(inner, bg="#ffffff")
+    card_cert.pack(fill=tk.X, padx=16, pady=4)
+    tk.Label(card_cert, text="证书", font=("Microsoft YaHei UI", 11, "bold"),
+             bg="#ffffff", fg=TEXT_PRIMARY).pack(anchor="w", padx=14, pady=(12, 4))
+    tk.Label(card_cert,
+             text="本机服务使用自签名证书。若浏览器或扩展提示证书不受信任，可点下方按钮把证书注册到"
+                  "当前用户根信任库（certutil -addstore -user Root），无需管理员权限，"
+                  "注册后重启浏览器生效。",
+             font=("Microsoft YaHei UI", 9), bg="#ffffff", fg=TEXT_HINT,
+             justify="left", anchor="w", wraplength=460).pack(fill=tk.X, padx=18, pady=(0, 6))
+
+    def _cert_path():
+        """按 cert.py 的口径拼出证书路径（ssl_dir / cert_file）；缺配置时返回空串。"""
+        ssl_dir = str(cfg.get("ssl_dir") or DEFAULT_CONFIG.get("ssl_dir") or "").strip()
+        cert_file = str(cfg.get("cert_file") or DEFAULT_CONFIG.get("cert_file") or "").strip()
+        if not ssl_dir or not cert_file:
+            return ""
+        return os.path.join(ssl_dir, cert_file)
+
+    _cert_path_now = _cert_path()
+    if _cert_path_now and os.path.isfile(_cert_path_now):
+        cert_state_var = tk.StringVar(value="已找到证书：%s" % _cert_path_now)
+    else:
+        cert_state_var = tk.StringVar(value="未找到证书，请先在主界面执行一键部署生成证书")
+    tk.Label(card_cert, textvariable=cert_state_var, font=("Microsoft YaHei UI", 9, "bold"),
+             bg="#f8f9fa", fg=TEXT_PRIMARY, anchor="w", relief=tk.SOLID, bd=1,
+             padx=8, pady=4, justify="left", wraplength=430).pack(fill=tk.X, padx=18, pady=(0, 4))
+
+    cert_tip_var = tk.StringVar(value="")
+
+    def register_cert():
+        # 证书缺失时直接给中文提示，不进入后台线程；执行期间按钮置灰，结束后恢复
+        path = _cert_path()
+        if not path or not os.path.isfile(path):
+            msg = "未找到证书文件：%s，请先在主界面执行一键部署生成证书" % (path or "（未配置证书路径）")
+            cert_tip_var.set(msg)
+            if callable(on_status):
+                on_status("未找到证书文件，无法注册", "#c92a2a")
+            messagebox.showerror("注册证书", msg, parent=win)
+            return
+        cert_btn.config(state=tk.DISABLED)
+        cert_tip_var.set("正在注册证书，请稍候……")
+
+        def _work():
+            try:
+                ok, msg = add_system_trust(cfg)
+            except Exception as exc:  # noqa: BLE001 - 兜底，绝不让异常冒到线程外
+                ok, msg = False, "注册证书失败：%s" % exc
+
+            def _done():
+                try:
+                    if not win.winfo_exists():
+                        return
+                except tk.TclError:
+                    return
+                cert_btn.config(state=tk.NORMAL)
+                cert_tip_var.set(msg or ("证书已注册到当前用户根信任库" if ok else "证书注册失败"))
+                if ok:
+                    messagebox.showinfo("注册证书", msg or "证书已注册到当前用户根信任库", parent=win)
+                else:
+                    messagebox.showerror("注册证书", msg or "证书注册失败", parent=win)
+                if callable(on_status):
+                    first = str(msg or "").splitlines()[0] if msg else ""
+                    on_status(first or ("证书已注册" if ok else "证书注册失败"),
+                              "#2b8a3e" if ok else "#c92a2a")
+
+            try:
+                win.after(0, _done)
+            except Exception:  # noqa: BLE001 - 窗口已销毁等异常一律忽略，不影响主流程
+                pass
+
+        threading.Thread(target=_work, daemon=True).start()
+
+    cert_btn_row = tk.Frame(card_cert, bg="#ffffff")
+    cert_btn_row.pack(fill=tk.X, padx=18, pady=(2, 4))
+    cert_btn = tk.Button(cert_btn_row, text="注册证书", command=register_cert,
+                         **ext_btn_cfg)
+    cert_btn.pack(side=tk.LEFT)
+
+    tk.Label(card_cert, textvariable=cert_tip_var, font=("Microsoft YaHei UI", 8),
+             bg="#ffffff", fg=TEXT_HINT, justify="left", anchor="w",
+             wraplength=460).pack(fill=tk.X, padx=18, pady=(0, 2))
+    tk.Label(card_cert,
+             text="说明：证书只写入「当前用户」的根信任库，不影响系统其它账户；若之前装过同一张证书，"
+                  "certutil 会提示已存在，属正常情况。证书缺失时请先在主界面执行一键部署。",
+             font=("Microsoft YaHei UI", 8), bg="#ffffff", fg=TEXT_HINT,
+             justify="left", anchor="w", wraplength=460).pack(fill=tk.X, padx=18, pady=(0, 12))
+
+    # ---- 卡片六：WebDAV 云备份（v1.10.0）----
     # 密码输入框 show="*"，留空表示不修改已保存密码；保存时经 DPAPI 加密为 base64 密文
     # 才写入 config.json 的 webdav_password_enc，界面任何位置都不回显明文。
     card_wd = tk.Frame(inner, bg="#ffffff")

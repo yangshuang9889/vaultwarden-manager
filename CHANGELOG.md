@@ -20,6 +20,7 @@ AIGC:
 
 ### 新增
 
+- 设置窗口新增「证书」分区：显示证书文件检测结果（`ssl_dir` / `cert_file` 拼出的实际路径），提供「注册证书」按钮调用 `vwm.cert.add_system_trust(cfg)`，把自签名证书注册到当前用户根信任库（`certutil -addstore -user Root`，无需管理员权限，注册后重启浏览器生效）；操作在后台线程执行，结果经主线程回显到结果标签、弹窗与主界面状态栏，执行期间按钮置灰；不生成、不替换任何证书文件。
 - 新增 GitHub 持续集成工作流 `.github/workflows/ci.yml`：Linux 侧执行仓库自检，Windows 侧校验运行依赖安装与 `vwm` 包模块导入，推送与 PR 均自动触发。
 - 新增仓库自检脚本 `.github/scripts/check_repo.py`（零第三方依赖，可选 pyyaml）：Python 语法编译、敏感信息扫描（私钥块 / 本机绝对路径 / 真实内网 IP / 明文 `ADMIN_TOKEN` / 邮箱）、版本号一致性、必备文件清单、GitHub YAML 配置语法校验。
 - 新增 Issue 表单（缺陷报告、功能建议、引导链接配置）与 Pull Request 模板，内置「禁止粘贴令牌、私钥、个人路径」提醒与提交前检查清单。
